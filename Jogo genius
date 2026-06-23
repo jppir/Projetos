@@ -1,0 +1,136 @@
+#define pushG 4
+#define pushY 3
+#define pushR 2
+#define ledG 10
+#define ledY 9
+#define ledR 8
+
+const int tamanhoMax = 5;
+int sequencia[tamanhoMax];
+int nivel = 1;
+
+void setup() {
+  pinMode(pushG, INPUT_PULLUP);
+  pinMode(pushY, INPUT_PULLUP);
+  pinMode(pushR, INPUT_PULLUP);
+  pinMode(ledG, OUTPUT);
+  pinMode(ledY, OUTPUT);
+  pinMode(ledR, OUTPUT);
+  
+  randomSeed(analogRead(A0));
+
+  sequencia[0] = random(0, 3);
+
+  piscarTodos();
+
+}
+
+void loop() {
+  mostrarSequencia();
+
+  if(lerJogador()) {
+    nivel++;
+    if(nivel > tamanhoMax){
+      venceu();
+    }
+    sequencia[nivel - 1] = random(0, 3);
+    delay (1000);
+  } else{
+    perdeu();
+  }  
+}
+
+void mostrarSequencia(){
+  delay(500);
+  for(int i = 0; i < nivel; i++){
+    acenderLed(sequencia[i]);
+    delay(250);
+  }
+}
+
+bool lerJogador(){
+  for(int i = 0; i< nivel; i++){
+    int botao = esperarBotao();
+    acenderLed(botao);
+    if(botao != sequencia[i]){
+      return false;
+    }
+  }
+  return true;
+}
+
+int esperarBotao(){
+  while(true){
+    if(digitalRead(pushG) == 0){
+      while (digitalRead(pushG) == 1);
+      delay (50);
+      return 0;
+    }
+    if(digitalRead(pushY) == 0){
+      while (digitalRead(pushY) == 1);
+      delay (50);
+      return 1;
+    }
+    if(digitalRead(pushR) == 0){
+      while (digitalRead(pushR) == 1);
+      delay (50);
+      return 2;
+    }
+  }
+}
+
+void acenderLed(int led){
+  int pino;
+
+  if(led == 0) pino = ledG;
+  else if(led == 1) pino = ledY;
+  else pino = ledR;
+
+  digitalWrite(pino, 1);
+  delay(500);
+  digitalWrite(pino, 0);
+}
+
+void perdeu(){
+  for(int i = 0; i < 5; i++){
+    digitalWrite(ledG, 1);
+    digitalWrite(ledY, 1);
+    digitalWrite(ledR, 1);
+    delay(200);
+    digitalWrite(ledG, 0);
+    digitalWrite(ledY, 0);
+    digitalWrite(ledR, 0);
+    delay(200);
+  }
+
+  nivel = 1;
+  sequencia[0] = random(3, 0);
+}
+
+void venceu(){
+  for(int i=0; i<10; i++){
+    digitalWrite(ledG, 1);
+    delay(100);
+    digitalWrite(ledG, 0);
+
+    digitalWrite(ledY, 1);
+    delay(100);
+    digitalWrite(ledY, 0);
+
+    digitalWrite(ledR, 1);
+    delay(100);
+    digitalWrite(ledR, 0);
+  }
+}
+
+void piscarTodos(){
+  digitalWrite(ledG, 1);
+  digitalWrite(ledY, 1);
+  digitalWrite(ledR, 1);
+
+  delay(500);
+
+  digitalWrite(ledG, 0);
+  digitalWrite(ledY, 0);
+  digitalWrite(ledR, 0);
+}
